@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Майстерня речень · Англійська</title>
+<style>
+@font-face{font-family:"Inclusion UKR";src:url("inclusion.ukr-regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Say Sans";src:url("https://cdn.jsdelivr.net/gh/adammiribyan/saysans@d5118b8a0d2be92d7d315aa59542e4ddff8c0cbf/fonts/SaySans.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}body{margin:0;color:#f5fbff;background:#19465d url(map.svg) center/cover fixed;font:16px/1.5 "Inclusion UKR",system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(12px,3vw,32px)}h1,h2,p{margin:0}h1{font-size:clamp(26px,5vw,42px);line-height:1.15}h2{font-size:16px}.eyebrow{letter-spacing:.12em;font-size:12px;color:#a2edc1}.intro{margin-top:6px;color:#d1e4ef}.card{background:#14283b;border:2px solid #688ca2;border-radius:19px;box-shadow:0 5px 0 #0b2637;padding:clamp(12px,2vw,22px)}.toolbar,.tools,form,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar{margin:16px 0 10px;justify-content:space-between}button,input,select{font:inherit;border:1px solid #688ca2;border-radius:10px;min-height:44px;padding:6px 12px}button,select{cursor:pointer}button,select,input{background:#25455f;color:#fff}input{width:min(180px,100%)}input::placeholder{color:#c4d8e5}.primary{background:#a2edc1;color:#102b24;border-color:transparent}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#board{position:relative;min-height:460px;isolation:isolate;overflow:hidden;border:1px solid #688ca2;border-radius:14px;background:#102235 radial-gradient(circle,#688ca266 1px,transparent 1px) 0 0/20px 20px}.guide{position:absolute;inset:auto 10px 10px;height:145px;border:1px dashed #688ca2;border-radius:12px;padding:8px 12px;color:#c4d8e5;pointer-events:none;background:#19465d44}.guide::after{content:"";position:absolute;inset:61px 12px auto;border-top:1px dashed #688ca266;box-shadow:0 58px #688ca266}
+.tile{position:absolute;top:0;left:0;transform:translate(var(--x),var(--y));border:1px solid #102235;box-shadow:0 3px 0 #071a27;border-radius:11px;padding:2px clamp(8px,1.6vw,15px);background:var(--color);color:#172534;font:700 clamp(20px,3vw,28px)/1.55 "Say Sans",system-ui,sans-serif;font-variation-settings:"HELP" 100;touch-action:none;user-select:none;cursor:grab;max-width:calc(100% - 20px);overflow-wrap:anywhere}.tile .en,.tile .uk{display:block}.tile .en{line-height:1.35}.tile .uk{font:400 12px/1.25 "Inclusion UKR",system-ui,sans-serif;padding-bottom:3px}.tile[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}.tile.dragging{cursor:grabbing;box-shadow:0 6px 12px #071a27}.legend{margin:12px 0 0;color:#d1e4ef;font-size:14px;gap:8px 16px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--color);margin-right:5px}.who{--color:#b4def8}.be{--color:#ffe292}.what{--color:#a2edc1}.extra{--color:#e6d9ff}.punct{--color:#f9c9bb}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;color:#d1e4ef;font-size:14px}a{color:#a2edc1}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body><main><section class="card" aria-labelledby="title">
+<h1 id="title">Майстерня речень</h1>
+<p class="intro" id="instructions">Склади речення, а потім перетвори його на запитання.</p>
+<div class="toolbar"><div class="tools">
+<label for="pack" class="sr">Набір слів</label><select id="pack"><option value="short">Хто як почувається?</option><option value="places">Хто де?</option><option value="people">Хто є хто?</option></select>
+<button id="shuffle" class="primary">↻ Перемішати</button><button id="letter" disabled>Перша літера: велика ↔ мала</button>
+</div><form id="add"><label for="word" class="sr">Англійське слово та переклад через скісну риску</label><input id="word" maxlength="64" placeholder="word / переклад" required><button>+ Додати</button></form></div>
+<div id="board" role="group" aria-label="Дошка зі словами" aria-describedby="instructions"><div class="guide" aria-hidden="true">Місце для речень і запитань</div></div>
+<div class="legend" aria-label="Кольори карток"><span class="who">Хто?</span><span class="be" lang="en">am / is / are</span><span class="what">Опис або назва</span><span class="extra">Інші слова</span><span class="punct">Розділові знаки</span></div>
+<footer><span>Клавіатура: Tab — обрати картку, стрілки — пересунути.</span><a href="https://ievgeniilarin.github.io/english-to-be-explanations/">До уроку про запитання →</a></footer>
+<p id="status" class="sr" role="status"></p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const board=$('board');
+const packs={
+  short:{who:'I you she they',be:'am is are are',what:'happy ready tired hungry',extra:'not'},
+  places:{who:'I he we they',be:'am is are are',what:'home school park Moon',extra:'at at on the the'},
+  people:{who:'I she he we',be:'am is is are',what:'pilot doctor student friends',extra:'a a a my'}
+};
+const uk={I:'я',you:'ти / ви',she:'вона',he:'він',we:'ми',they:'вони',
+  am:'є',is:'є',are:'є',happy:'щасливий',ready:'готовий',tired:'втомлений',hungry:'голодний',
+  not:'не',home:'вдома',school:'школа',park:'парк',Moon:'Місяць',at:'у / біля',on:'на',
+  the:'означ. артикль',a:'неозн. артикль',pilot:'пілот',doctor:'лікар',student:'учень',friends:'друзі',my:'мій'};
+let tiles=[],selected=null,drag=null,topLayer=0,arranged=false;
+const choose=tile=>{
+  selected?.setAttribute('aria-pressed','false');
+  selected=tile;
+  selected?.setAttribute('aria-pressed','true');
+  $('letter').disabled=!tile||!/^[a-z]/i.test(tile.en.textContent)||tile.en.textContent==='I';
+};
+function move(tile,x,y){
+  tile.x=Math.max(0,Math.min(x,board.clientWidth-tile.offsetWidth));
+  tile.y=Math.max(0,Math.min(y,board.clientHeight-tile.offsetHeight-3));
+  tile.style.setProperty('--x',`${tile.x}px`);
+  tile.style.setProperty('--y',`${tile.y}px`);
+}
+function make(word,kind,translation=Object.hasOwn(uk,word)?uk[word]:''){
+  const tile=document.createElement('button');
+  tile.type='button';tile.className=`tile ${kind}`;
+  const en=document.createElement('span');en.className='en';en.lang='en';en.textContent=word;
+  tile.en=en;tile.append(en);
+  if(translation){
+    const gloss=document.createElement('span');gloss.className='uk';gloss.lang='uk';
+    gloss.textContent=translation;tile.append(gloss);
+  }
+  if(word==='.'||word==='?')tile.setAttribute('aria-label',word==='.'?'Full stop':'Question mark');
+  tile.setAttribute('aria-pressed','false');
+  tile.onfocus=()=>choose(tile);
+  tile.onclick=()=>choose(tile);
+  tile.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||drag)return;
+    choose(tile);tile.focus({preventScroll:true});
+    tile.style.zIndex=++topLayer;
+    drag={id:e.pointerId,tile,x:e.clientX-tile.x,y:e.clientY-tile.y};
+    tile.setPointerCapture(e.pointerId);tile.classList.add('dragging');
+  };
+  tile.onpointermove=e=>{
+    if(drag?.id===e.pointerId&&drag.tile===tile){arranged=true;move(tile,e.clientX-drag.x,e.clientY-drag.y);}
+  };
+  tile.onlostpointercapture=e=>{
+    if(drag?.id===e.pointerId&&drag.tile===tile){drag=null;tile.classList.remove('dragging');}
+  };
+  tile.onkeydown=e=>{
+    const vectors={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(!Object.hasOwn(vectors,e.key))return;
+    e.preventDefault();arranged=true;const [x,y]=vectors[e.key],step=e.shiftKey?4:16;
+    tile.style.zIndex=++topLayer;move(tile,tile.x+x*step,tile.y+y*step);
+  };
+  board.append(tile);tiles.push(tile);return tile;
+}
+function scatter(){
+  if(board.clientWidth<40)return;
+  arranged=false;
+  const ordered=[...tiles];
+  for(let i=ordered.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
+  const rows=[];
+  let row=null;
+  for(const tile of ordered){
+    const w=tile.offsetWidth,h=tile.offsetHeight;
+    if(!row||row.width+w+12>board.clientWidth-20){row={tiles:[],width:0,height:0};rows.push(row);}
+    row.width+=(row.tiles.length?12:0)+w;row.height=Math.max(row.height,h);row.tiles.push(tile);
+  }
+  const height=rows.reduce((sum,row)=>sum+row.height+24,14);
+  board.style.minHeight=`${Math.max(460,height+156)}px`;
+  let y=12;
+  for(const row of rows){
+    let x=10;
+    const free=Math.max(0,board.clientWidth-20-row.width);
+    const gaps=Array.from({length:row.tiles.length+1},()=>Math.random()+0.1);
+    const total=gaps.reduce((a,b)=>a+b,0);
+    row.tiles.forEach((tile,i)=>{
+      x+=free*gaps[i]/total;move(tile,x,y+Math.random()*12);x+=tile.offsetWidth+12;
+    });
+    y+=row.height+24;
+  }
+}
+function load(){
+  choose(null);board.querySelectorAll('.tile').forEach(tile=>tile.remove());tiles=[];topLayer=0;
+  for(const [kind,words] of Object.entries(packs[$('pack').value]))words.split(' ').forEach(word=>make(word,kind));
+  ['.','?'].forEach(word=>make(word,'punct'));scatter();
+}
+$('pack').onchange=load;
+$('shuffle').onclick=()=>{scatter();$('status').textContent='Картки перемішано.';};
+$('letter').onclick=()=>{
+  if(!selected)return;
+  const word=selected.en.textContent,first=word[0];
+  selected.en.textContent=(first===first.toLowerCase()?first.toUpperCase():first.toLowerCase())+word.slice(1);
+  move(selected,selected.x,selected.y);selected.focus();
+};
+$('add').onsubmit=e=>{
+  e.preventDefault();const text=$('word').value.trim();if(!text)return;
+  const [word,...gloss]=text.split('/');if(!word.trim())return;
+  const tile=make(word.trim(),'extra',gloss.length?gloss.join('/').trim():undefined);
+  let pos;
+  for(let y=12;y<board.clientHeight-150-tile.offsetHeight&&!pos;y+=12){
+    for(let x=10;x<=board.clientWidth-10-tile.offsetWidth;x+=12){
+      if(tiles.every(t=>t===tile||x+tile.offsetWidth+6<=t.x||x>=t.x+t.offsetWidth+6||y+tile.offsetHeight+6<=t.y||y>=t.y+t.offsetHeight+6)){pos=[x,y];break;}
+    }
+  }
+  if(!pos){const y=board.clientHeight-135;board.style.minHeight=`${board.clientHeight+tile.offsetHeight+14}px`;pos=[10,y];}
+  arranged=true;move(tile,...pos);tile.style.zIndex=++topLayer;
+  $('word').value='';$('status').textContent=`Додано: ${text}`;tile.focus();
+};
+let width=board.clientWidth;
+new ResizeObserver(()=>{
+  const next=board.clientWidth;
+  if(next<40||next===width)return;
+  const previous=width;width=next;
+  if(!arranged||previous<40){scatter();return;}
+  for(const tile of tiles){
+    const oldRoom=Math.max(1,previous-tile.offsetWidth);
+    const newRoom=Math.max(0,next-tile.offsetWidth);
+    move(tile,(tile.x/oldRoom)*newRoom,tile.y);
+  }
+}).observe(board);
+load();
+document.fonts.ready.then(()=>{if(!arranged)scatter();});
+</script>
+</body></html>
