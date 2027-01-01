@@ -9,30 +9,36 @@
 @font-face{font-family:"Say Sans";src:url("https://cdn.jsdelivr.net/gh/adammiribyan/saysans@d5118b8a0d2be92d7d315aa59542e4ddff8c0cbf/fonts/SaySans.woff2") format("woff2");font-display:swap}
 *{box-sizing:border-box}body{margin:0;color:#f5fbff;background:#19465d url(map.svg) center/cover fixed;font:16px/1.5 "Inclusion UKR",system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(12px,3vw,32px)}h1,h2,p{margin:0}h1{font-size:clamp(26px,5vw,42px);line-height:1.15}h2{font-size:16px}.eyebrow{letter-spacing:.12em;font-size:12px;color:#a2edc1}.intro{margin-top:6px;color:#d1e4ef}.card{background:#14283b;border:2px solid #688ca2;border-radius:19px;box-shadow:0 5px 0 #0b2637;padding:clamp(12px,2vw,22px)}.toolbar,.tools,form,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar{margin:16px 0 10px;justify-content:space-between}button,input,select{font:inherit;border:1px solid #688ca2;border-radius:10px;min-height:44px;padding:6px 12px}button,select{cursor:pointer}button,select,input{background:#25455f;color:#fff}input{width:min(180px,100%)}input::placeholder{color:#c4d8e5}.primary{background:#a2edc1;color:#102b24;border-color:transparent}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #board{position:relative;min-height:460px;isolation:isolate;overflow:hidden;border:1px solid #688ca2;border-radius:14px;background:#102235 radial-gradient(circle,#688ca266 1px,transparent 1px) 0 0/20px 20px}.guide{position:absolute;inset:auto 10px 10px;height:145px;border:1px dashed #688ca2;border-radius:12px;padding:8px 12px;color:#c4d8e5;pointer-events:none;background:#19465d44}.guide::after{content:"";position:absolute;inset:61px 12px auto;border-top:1px dashed #688ca266;box-shadow:0 58px #688ca266}
-.tile{position:absolute;top:0;left:0;transform:translate(var(--x),var(--y));border:1px solid #102235;box-shadow:0 3px 0 #071a27;border-radius:11px;padding:2px clamp(8px,1.6vw,15px);background:var(--color);color:#172534;font:700 clamp(20px,3vw,28px)/1.55 "Say Sans",system-ui,sans-serif;font-variation-settings:"HELP" 100;touch-action:none;user-select:none;cursor:grab;max-width:calc(100% - 20px);overflow-wrap:anywhere}.tile .en,.tile .uk{display:block}.tile .en{line-height:1.35}.tile .uk{font:400 12px/1.25 "Inclusion UKR",system-ui,sans-serif;padding-bottom:3px}.tile[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}.tile.dragging{cursor:grabbing;box-shadow:0 6px 12px #071a27}.legend{margin:12px 0 0;color:#d1e4ef;font-size:14px;gap:8px 16px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--color);margin-right:5px}.who{--color:#b4def8}.be{--color:#ffe292}.what{--color:#a2edc1}.extra{--color:#e6d9ff}.punct{--color:#f9c9bb}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;color:#d1e4ef;font-size:14px}a{color:#a2edc1}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tile{position:absolute;top:0;left:0;transform:translate(var(--x),var(--y));border:1px solid #102235;box-shadow:0 3px 0 #071a27;border-radius:11px;padding:2px clamp(8px,1.6vw,15px);background:var(--color);color:#172534;font:700 clamp(20px,3vw,28px)/1.55 "Say Sans",system-ui,sans-serif;font-variation-settings:"HELP" 100;touch-action:none;user-select:none;cursor:grab;max-width:calc(100% - 20px);overflow-wrap:anywhere}.tile .en,.tile .uk{display:block}.tile .en{line-height:1.35}.tile .uk{font:400 12px/1.25 "Inclusion UKR",system-ui,sans-serif;padding-bottom:3px}.tile[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}.tile.dragging{cursor:grabbing;box-shadow:0 6px 12px #071a27}.legend{margin:12px 0 0;color:#d1e4ef;font-size:14px;gap:8px 16px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--color);margin-right:5px}.who{--color:#b4def8}.be{--color:#ffe292}.what{--color:#a2edc1}.extra{--color:#e6d9ff}.punct{--color:#f9c9bb}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;color:#d1e4ef;font-size:14px}a{color:#a2edc1}.answer-help{margin-top:12px;padding:8px 12px;background:#102235;border-radius:10px}.answer-help summary{cursor:pointer;color:#a2edc1}.answer-help p{margin-top:6px}.answer-help p[lang=en]{font-family:"Say Sans",system-ui,sans-serif;font-variation-settings:"HELP" 100;font-size:1.1em}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body><main><section class="card" aria-labelledby="title">
 <h1 id="title">Майстерня речень</h1>
-<p class="intro" id="instructions">Склади речення, а потім перетвори його на запитання.</p>
+<p class="intro" id="instructions">Склади речення, перетвори його на запитання й дай коротку відповідь.</p>
 <div class="toolbar"><div class="tools">
 <label for="pack" class="sr">Набір слів</label><select id="pack"><option value="short">Хто як почувається?</option><option value="places">Хто де?</option><option value="people">Хто є хто?</option></select>
 <button id="shuffle" class="primary">↻ Перемішати</button><button id="letter" disabled>Перша літера: велика ↔ мала</button>
 </div><form id="add"><label for="word" class="sr">Англійське слово та переклад через скісну риску</label><input id="word" maxlength="64" placeholder="word / переклад" required><button>+ Додати</button></form></div>
-<div id="board" role="group" aria-label="Дошка зі словами" aria-describedby="instructions"><div class="guide" aria-hidden="true">Місце для речень і запитань</div></div>
+<div id="board" role="group" aria-label="Дошка зі словами" aria-describedby="instructions"><div class="guide" aria-hidden="true">Місце для речень, запитань і відповідей</div></div>
 <div class="legend" aria-label="Кольори карток"><span class="who">Хто?</span><span class="be" lang="en">am / is / are</span><span class="what">Опис або назва</span><span class="extra">Інші слова</span><span class="punct">Розділові знаки</span></div>
-<footer><span>Клавіатура: Tab — обрати картку, стрілки — пересунути.</span><a href="https://ievgeniilarin.github.io/english-to-be-explanations/">До уроку про запитання →</a></footer>
+<details class="answer-help"><summary>Підказка: як відповісти коротко?</summary>
+<p lang="en">Are you ready? → Yes, I am. / No, I am not.</p>
+<p>Коли питають про тебе, у відповіді <span lang="en">you</span> стає <span lang="en">I</span>. Коли питають про вас усіх, кажи <span lang="en">we</span>.</p>
+<p lang="en">Am I next? → Yes, you are. / No, you are not.</p>
+<p>Коли співрозмовник каже <span lang="en">I</span> про себе, у відповіді кажи <span lang="en">you</span>.</p>
+<p lang="en">Is she at school? → Yes, she is. / No, she is not.</p>
+</details><footer><span>Клавіатура: Tab — обрати картку, стрілки — пересунути.</span><a href="https://ievgeniilarin.github.io/english-to-be-explanations/">До уроку про запитання →</a> <a href="https://ievgeniilarin.github.io/english-to-be-explanations/answers.html">До уроку про відповіді →</a></footer>
 <p id="status" class="sr" role="status"></p>
 </section></main>
 <script>
 const $=id=>document.getElementById(id);
 const board=$('board');
 const packs={
-  short:{who:'I you she they',be:'am is are are',what:'happy ready tired hungry',extra:'not'},
-  places:{who:'I he we they',be:'am is are are',what:'home school park Moon',extra:'at at on the the'},
-  people:{who:'I she he we',be:'am is is are',what:'pilot doctor student friends',extra:'a a a my'}
+  short:{who:'I you she we they',be:'am is are are',what:'happy ready tired hungry',extra:'not'},
+  places:{who:'I you he we they',be:'am is are are',what:'home school park Moon',extra:'at at on the the'},
+  people:{who:'I you she he we',be:'am is is are',what:'pilot doctor student friends',extra:'a a a my'}
 };
-const uk={I:'я',you:'ти / ви',she:'вона',he:'він',we:'ми',they:'вони',
+const uk={'Yes,':'Так,','No,':'Ні,',I:'я',you:'ти / ви',she:'вона',he:'він',we:'ми',they:'вони',
   am:'є',is:'є',are:'є',happy:'щасливий',ready:'готовий',tired:'втомлений',hungry:'голодний',
   not:'не',home:'вдома',school:'школа',park:'парк',Moon:'Місяць',at:'у / біля',on:'на',
   the:'означ. артикль',a:'неозн. артикль',pilot:'пілот',doctor:'лікар',student:'учень',friends:'друзі',my:'мій'};
@@ -112,6 +118,8 @@ function scatter(){
 function load(){
   choose(null);board.querySelectorAll('.tile').forEach(tile=>tile.remove());tiles=[];topLayer=0;
   for(const [kind,words] of Object.entries(packs[$('pack').value]))words.split(' ').forEach(word=>make(word,kind));
+  ['Yes,','No,'].forEach(word=>make(word,'extra'));
+  if(!tiles.some(tile=>tile.en.textContent==='not'))make('not','extra');
   ['.','?'].forEach(word=>make(word,'punct'));scatter();
 }
 $('pack').onchange=load;
